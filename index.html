@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Associate Pay Check · Dental Amplify</title>
+<meta name="description" content="Free calculator for dental practice owners: see each associate's net pay, the lab, card, chair and admin deductions, and what the practice really keeps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an owner's month-end pay check, plain and exact
+   IDEA the pay run sheet a practice manager signs off, made live
+   PICTURE big practice-margin readout beside each associate's billing split into their pay, lab cost and what the practice keeps
+   COLOUR steel panel, black, white, alarm red for practice retained
+   TYPE Inter Tight 600 + Inter
+   LAYOUT laptop: title + settings across, readout beside bars, editor, gated statements; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--ink:light-dark(#0b0c0d,#eef1f3);--mute:light-dark(#4d555c,#a7b0b8);--steel:light-dark(#d5dbe0,#262b30);--panel:light-dark(#eef1f3,#1d2125);--rule:light-dark(#c3cbd2,#353b41);--red:#e8251a;--lab:light-dark(#9aa5ae,#5d6871);--net:light-dark(#0b0c0d,#eef1f3)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.2vw,48px);text-wrap:balance;max-width:19ch}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:12px;text-wrap:balance}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.steel{background:var(--steel)}
+.small{font-size:13px;color:var(--mute)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.brand{font-weight:600;font-size:15px;margin-bottom:18px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:end}
+.sub{margin-top:14px;color:var(--mute)}
+.asm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.asm label{display:grid;gap:4px;font-size:13px;color:var(--mute);background:var(--panel);padding:10px 12px;border:1px solid var(--rule)}
+.asm label b{color:var(--ink);font-weight:600;font-size:14px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input[type=number],input[type=text],input[type=email],select{background:var(--bg);border:1px solid var(--rule);padding:8px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{min-height:44px;padding:8px 16px;border:1px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:600}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn.solid{background:#d41d12;border-color:#d41d12;color:#fff}
+.btn.solid:hover{background:#b91b12;border-color:#b91b12}
+.btn:disabled{opacity:.6;cursor:wait}
+.x{min-height:40px;min-width:40px;border:1px solid var(--rule);background:var(--bg);cursor:pointer;font-size:18px;line-height:1}
+.x:hover{border-color:var(--red);color:var(--red)}
+.board{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);border-top:1px solid var(--rule)}
+.read{background:var(--steel);padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;gap:14px}
+.big{font-family:"Inter Tight",sans-serif;font-weight:700;font-size:clamp(64px,9vw,112px);line-height:.9;letter-spacing:-.04em;color:var(--red)}
+.facts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:15px;margin:0}
+.facts dt,.facts dd{margin:0}.facts dd{text-align:right;font-weight:600}
+.bars{padding:clamp(20px,3vw,36px);display:grid;gap:12px;align-content:start}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute)}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.row{display:grid;grid-template-columns:10em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm small{display:block;color:var(--mute);font-size:13px}
+.stackbar{display:flex;height:26px;background:var(--panel)}
+.stackbar i{display:block;height:100%;transition:width .3s}
+.stackbar i:nth-child(1){background:var(--net)}.stackbar i:nth-child(2){background:var(--lab)}.stackbar i:nth-child(3){background:var(--red)}
+.row .v{text-align:right}
+.empty{padding:24px;border:1px dashed var(--rule);color:var(--mute)}
+.scroll{overflow-x:auto;border:1px solid var(--rule)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th{font-weight:600;font-size:13px;color:var(--mute);background:var(--panel);vertical-align:bottom;white-space:normal;min-width:6em}
+th:first-child,td:first-child{text-align:left}
+td input[type=number]{width:7.2em;min-height:40px;padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums}
+td input[type=text]{width:11em;min-height:40px;padding:6px 8px}
+td.pct input{width:5.4em}
+tfoot td{font-weight:600;border-top:2px solid var(--ink)}
+td.hot{color:var(--red);font-weight:600}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.stmts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,22em),1fr));gap:20px}
+.stmt{background:var(--bg);border:1px solid var(--ink);padding:clamp(16px,2.4vw,24px);break-inside:avoid}
+.stmt header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:4px}
+.stmt dl{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:0;font-size:15px}
+.stmt dt,.stmt dd{margin:0;padding:7px 0;border-bottom:1px solid var(--rule)}
+.stmt dd{text-align:right}
+.stmt .ded{padding-left:14px;color:var(--mute)}
+.stmt .tot{font-weight:600;border-bottom:0;padding-top:12px;font-size:20px;font-family:"Inter Tight",sans-serif}
+.stmt dd.tot{color:var(--red)}
+.gatewrap{position:relative}
+.locked .stmts{filter:blur(5px);pointer-events:none;user-select:none;max-height:300px;overflow:hidden;opacity:.7}
+.gate{display:none}
+.locked .gate{display:block;position:relative;z-index:1;margin:0 auto -60px;max-width:460px;background:var(--bg);border:2px solid var(--ink);padding:clamp(18px,3vw,28px);box-shadow:0 8px 0 var(--ink)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.field .msg{font-size:13px;color:var(--red);min-height:0}
+.field label.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:400;margin:4px 0 6px}
+.field label.consent input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--red)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.err{display:none;color:var(--red);font-size:14px;margin-bottom:10px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0 24px}
+.steps div{border-top:2px solid var(--ink);padding:14px 0 6px}
+.steps b{font-family:"Inter Tight",sans-serif;font-size:28px;color:var(--red);display:block;line-height:1;margin-bottom:6px}
+footer{font-size:13px;color:var(--mute)}
+footer p{max-width:90ch}
+@media(max-width:860px){.top,.board{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.asm{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:7em minmax(0,1fr) 4.5em;font-size:13px}th,td{padding:6px}}
+@media(prefers-reduced-motion:reduce){.stackbar i{transition:none}}
+@media print{body{background:#fff;color:#000}.noprint,.band:not(#statements),.board,footer{display:none!important}#statements{padding:0}.stmts{display:block}.stmt{margin-bottom:24px;page-break-inside:avoid}#statements h2,#statements p{display:none}}
+</style>
+</head>
+<body>
+<section class="band">
+ <div class="wrap top">
+  <div>
+   <div class="brand">Dental Amplify · free tool for practice owners</div>
+   <h1 id="headline">What your practice really keeps from each associate</h1>
+   <p class="sub">Enter each associate's monthly billing and lab bills. See their net pay, every deduction, and your practice margin, worked out the same way for everyone.</p>
+   <p class="small">Your figures stay in this browser. Nothing you type in the calculator is sent anywhere.</p>
+  </div>
+  <div>
+   <div class="asm">
+    <label for="cardPct"><b>Card processing fee %</b>From your merchant statement<input id="cardPct" type="number" step="0.05" min="0" max="10"></label>
+    <label for="labPct"><b>Associate share of lab fees %</b>Often 50%<input id="labPct" type="number" step="5" min="0" max="100"></label>
+    <label for="chairDef"><b>Default chair / hygiene fee £</b>Per month, unless set per associate<input id="chairDef" type="number" step="5" min="0"></label>
+    <label for="adminPct"><b>Admin / software fee %</b>As agreed in contracts<input id="adminPct" type="number" step="0.1" min="0" max="10"></label>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="wrap board" aria-label="Overview">
+ <div class="read">
+  <div><div class="small">Practice margin this month</div><div class="big num" id="bigM">0%</div></div>
+  <dl class="facts" id="facts"></dl>
+ </div>
+ <div class="bars">
+  <div class="key"><span style="--c:var(--net)">Associate's net pay</span><span style="--c:var(--lab)">Lab bill (paid by practice)</span><span style="--c:var(--red)">Practice keeps</span></div>
+  <div id="bars"></div>
+ </div>
+</section>
+
+<section class="band" id="editor">
+ <div class="wrap">
+  <h2>Your associates</h2>
+  <p id="sampleNote">These are sample figures. Replace them with your own month, or clear them and start fresh. Leave a chair fee empty to use the default.</p>
+  <div class="scroll"><table id="tbl"><thead><tr><th>Associate</th><th>Gross fees billed £</th><th>Split %</th><th>Lab bills £</th><th>Chair fee £</th><th>Deductions</th><th>Net pay</th><th>Practice keeps</th><th>Take-home %</th><th><span class="small">Remove</span></th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+  <div class="tools noprint"><button class="btn" id="add" type="button">Add associate</button><button class="btn" id="clear" type="button">Clear all</button><button class="btn" id="sample" type="button">Load sample figures</button></div>
+ </div>
+</section>
+
+<section class="band steel" id="statements">
+ <div class="wrap">
+  <h2>Itemised pay statements</h2>
+  <p>One statement per associate: their share, each deduction and their net pay. Print them or save as PDF to hand out.</p>
+  <div class="gatewrap" id="gatewrap">
+   <div class="gate noprint" role="dialog" aria-labelledby="gateT">
+    <h3 id="gateT">Unlock the pay statements, free</h3>
+    <p class="small">Join The Dental AI Brief, a fortnightly email from Dr Vivian Nzegbulem on practical AI and systems for dental practices. The statements open straight away.</p>
+    <div class="err" id="gErr" role="alert">That didn't go through. Please try again in a moment.</div>
+    <form id="gForm" novalidate>
+     <div class="field" id="f-name"><label for="FIRSTNAME">First name</label><input id="FIRSTNAME" type="text" autocomplete="given-name" maxlength="60"><div class="msg" aria-live="polite"></div></div>
+     <div class="field" id="f-email"><label for="EMAIL">Email</label><input id="EMAIL" type="email" autocomplete="email" inputmode="email" maxlength="120"><div class="msg" aria-live="polite"></div></div>
+     <div class="field" id="f-role"><label for="ROLE">I'm a…</label><select id="ROLE"><option value="" selected disabled>Choose one</option><option>Practice owner</option><option>Practice manager</option><option>Dentist (associate)</option><option>Dental nurse or receptionist</option><option>Hygienist or therapist</option><option>Dental student</option><option>Other</option></select><div class="msg" aria-live="polite"></div></div>
+     <div class="hp" aria-hidden="true"><label for="email_address_check">Leave this empty</label><input id="email_address_check" type="text" tabindex="-1" autocomplete="off"></div>
+     <div class="field" id="f-consent"><label class="consent"><input type="checkbox" id="consent"> <span>Yes, send me The Dental AI Brief by email. I can unsubscribe at any time.</span></label><div class="msg" aria-live="polite"></div></div>
+     <button class="btn solid" id="gBtn" type="submit" style="width:100%">Unlock statements</button>
+    </form>
+    <p class="small" style="margin:10px 0 0">Only your name, email and role are sent. Your practice figures never leave this page.</p>
+   </div>
+   <div class="stmts" id="stmts"></div>
+  </div>
+  <div class="tools noprint" id="printRow" hidden><button class="btn solid" id="print" type="button">Print or save as PDF</button><span class="small">Tip: in the print window choose "Save as PDF".</span></div>
+ </div>
+</section>
+
+<section class="band" id="how">
+ <div class="wrap">
+  <h2>How the sum works</h2>
+  <div class="steps">
+   <div><b>1</b><h3>Their share</h3><p>Gross fees billed × their split %. £28,500 at 45% is £12,825.</p></div>
+   <div><b>2</b><h3>Lab bills</h3><p>The practice pays the lab in full, then takes the associate's share back from their pay. £2,400 at 50% is £1,200 off.</p></div>
+   <div><b>3</b><h3>Card and admin fees</h3><p>A percentage of gross billed: 1.75% card and 2% admin on £28,500 is £498.75 and £570.</p></div>
+   <div><b>4</b><h3>Chair fee</h3><p>A flat monthly support charge, such as £150–£200, set per site or per contract.</p></div>
+   <div><b>5</b><h3>Net pay and what you keep</h3><p>Net pay = share − deductions. The practice keeps gross − net pay − the lab bill.</p></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band steel"><div class="wrap">
+ <p>A calculator, not accounting, tax or legal advice. Associate contracts, chair-fee VAT and lab arrangements vary; check figures with your accountant before paying anyone.</p>
+ <p>Built by Dr Vivian Nzegbulem · <a href="https://dentalamplify.com">Dental Amplify</a> · <a href="https://brief.dentalamplify.com">The Dental AI Brief</a></p>
+</div></footer>
+
+<script>
+{
+const ENDPOINT="https://7a04160a.sibforms.com/serve/MUIFANbyhRSFP-Oj8BIA3qGaVoIYPJk3IqEayR5DOO7V0bYJvmEo0tw2tF8hcLbkAnAoBBbIb0TfdJNNZH3Mr3KcC37Qh_XHzpIVm9xqrf7rnrH46XZKMUOvTWtBrBmhl2TWPTGvNWzdg-NUqWOL-9bX9yvjhD1d9HImAgosl224BZmliYepXBfL5A8uCmV2XZ6NtI4lNi3rnfIx?isAjax=1";
+const KEY="apcheck-v1",UKEY="apcheck-unlocked";
+const SAMPLE=()=>({card:1.75,lab:50,chair:150,admin:2,sample:true,people:[
+ {name:"Associate A",gross:28500,split:45,labFees:2400,chair:200},
+ {name:"Associate B",gross:24800,split:45,labFees:1950,chair:null},
+ {name:"Associate C",gross:19800,split:40,labFees:1450,chair:125}]});
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let S;try{S=JSON.parse(store.get(KEY))}catch(e){}
+if(!S||!Array.isArray(S.people))S=SAMPLE();
+let unlocked=store.get(UKEY)==="1";
+const $=id=>document.getElementById(id);
+const gbp=new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"});
+const gbp0=new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP",maximumFractionDigits:0});
+const f=v=>gbp.format(v),f0=v=>gbp0.format(v),pc=v=>(isFinite(v)?v*100:0).toFixed(1)+"%";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const r2=v=>Math.round(v*100)/100;
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const label=(p,i)=>p.name&&p.name.trim()?p.name.trim():"Associate "+(i+1);
+function calc(p,i){
+ const chair=p.chair==null?S.chair:p.chair;
+ const share=r2(p.gross*p.split/100),labRec=r2(p.labFees*S.lab/100),card=r2(p.gross*S.card/100),admin=r2(p.gross*S.admin/100);
+ const ded=r2(labRec+card+chair+admin),net=r2(share-ded),ret=r2(p.gross-net-p.labFees);
+ return{...p,name:label(p,i),chairUsed:chair,share,labRec,card,admin,ded,net,ret,eff:p.gross?net/p.gross:0};
+}
+const cell=(i,k,v,cls="")=>`<td class="${cls}"><input type="${k==="name"?"text":"number"}" aria-label="${k} for associate ${i+1}" data-i="${i}" data-k="${k}" value="${v==null?"":esc(v)}" ${k==="chair"?`placeholder="${S.chair}"`:""} ${k==="name"?'maxlength="40"':`step="${k==="split"?0.5:k==="chair"?5:100}" min="0"`}></td>`;
+function statement(r){return`<article class="stmt"><header><div><h3>${esc(r.name)}</h3><div class="small">Monthly pay statement</div></div><div class="small" style="text-align:right">Split ${r.split}%<br>Take-home ${pc(r.eff)}</div></header><dl>
+<dt>Gross fees billed</dt><dd class="num">${f(r.gross)}</dd>
+<dt>Associate share (${r.split}%)</dt><dd class="num"><b>${f(r.share)}</b></dd>
+<dt class="ded">Lab recovery (${S.lab}% of ${f(r.labFees)})</dt><dd class="num">−${f(r.labRec)}</dd>
+<dt class="ded">Card processing fee (${S.card}%)</dt><dd class="num">−${f(r.card)}</dd>
+<dt class="ded">Chair / hygiene fee</dt><dd class="num">−${f(r.chairUsed)}</dd>
+<dt class="ded">Admin / software fee (${S.admin}%)</dt><dd class="num">−${f(r.admin)}</dd>
+<dt>Total deductions</dt><dd class="num">−${f(r.ded)}</dd>
+<dt class="tot">Net pay</dt><dd class="num tot">${f(r.net)}</dd></dl></article>`}
+function render(){
+ const rows=S.people.map(calc);
+ const t=rows.reduce((a,r)=>{for(const k of["gross","labFees","ded","net","ret","share"])a[k]+=r[k];return a},{gross:0,labFees:0,ded:0,net:0,ret:0,share:0});
+ const m=t.gross?t.ret/t.gross:0;
+ for(const[id,k]of[["cardPct","card"],["labPct","lab"],["chairDef","chair"],["adminPct","admin"]])if(document.activeElement!==$(id))$(id).value=S[k];
+ $("bigM").textContent=pc(m);
+ $("facts").innerHTML=`<dt>Billed by associates</dt><dd class="num">${f0(t.gross)}</dd><dt>Paid to associates</dt><dd class="num">${f0(t.net)}</dd><dt>Lab bills</dt><dd class="num">${f0(t.labFees)}</dd><dt>Practice keeps</dt><dd class="num" style="color:var(--red)">${f0(t.ret)}</dd>`;
+ const mx=Math.max(...rows.map(r=>r.gross),1),w=v=>Math.max(0,v/mx*100).toFixed(2)+"%";
+ $("bars").innerHTML=rows.length?rows.map(r=>`<div class="row"><div class="nm">${esc(r.name)}<small>${f0(r.gross)} billed</small></div><div class="stackbar"><i style="width:${w(r.net)}"></i><i style="width:${w(r.labFees)}"></i><i style="width:${w(r.ret)}"></i></div><div class="v num">${pc(r.gross?r.ret/r.gross:0)}<small class="small" style="display:block">kept</small></div></div>`).join(""):`<div class="empty">Add an associate below to see the split.</div>`;
+ const tb=$("tbl").tBodies[0],act=document.activeElement,ai=act&&act.dataset?act.dataset.i:null,ak=act&&act.dataset?act.dataset.k:null,pos=act&&act.type==="text"?act.selectionStart:null;
+ tb.innerHTML=rows.map((r,i)=>`<tr>${cell(i,"name",S.people[i].name)}${cell(i,"gross",r.gross)}${cell(i,"split",r.split,"pct")}${cell(i,"labFees",r.labFees)}${cell(i,"chair",S.people[i].chair,"pct")}<td class="num">${f(r.ded)}</td><td class="num"><b>${f(r.net)}</b></td><td class="num hot">${f(r.ret)}</td><td class="num">${pc(r.eff)}</td><td><button class="x" type="button" data-del="${i}" aria-label="Remove ${esc(r.name)}">×</button></td></tr>`).join("")||`<tr><td colspan="10" class="small" style="text-align:left">No associates yet. Press Add associate.</td></tr>`;
+ if(ai!=null&&ak){const el=tb.querySelector(`input[data-i="${ai}"][data-k="${ak}"]`);if(el){el.focus();if(pos!=null&&el.type==="text")el.setSelectionRange(pos,pos)}}
+ $("tbl").tFoot.innerHTML=rows.length?`<tr><td>Total</td><td class="num">${f(t.gross)}</td><td class="num">${t.gross?(t.share/t.gross*100).toFixed(1):"0.0"}%</td><td class="num">${f(t.labFees)}</td><td></td><td class="num">${f(t.ded)}</td><td class="num">${f(t.net)}</td><td class="num hot">${f(t.ret)}</td><td class="num">${pc(t.gross?t.net/t.gross:0)}</td><td></td></tr>`:"";
+ $("sampleNote").hidden=!S.sample;
+ $("stmts").innerHTML=rows.length?rows.map(statement).join(""):`<div class="empty">Statements appear here once you add an associate.</div>`;
+ $("gatewrap").classList.toggle("locked",!unlocked);
+ $("printRow").hidden=!unlocked;
+ $("stmts").setAttribute("aria-hidden",String(!unlocked));
+ store.set(KEY,JSON.stringify(S));
+}
+const edited=()=>{S.sample=false};
+[["cardPct","card"],["labPct","lab"],["chairDef","chair"],["adminPct","admin"]].forEach(([id,k])=>$(id).addEventListener("input",e=>{S[k]=num(e.target.value);edited();render()}));
+$("tbl").addEventListener("input",e=>{const el=e.target,k=el.dataset.k;if(!k)return;const p=S.people[+el.dataset.i];p[k]=k==="name"?el.value:k==="chair"&&el.value===""?null:num(el.value);edited();render()});
+$("tbl").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;S.people.splice(+b.dataset.del,1);edited();render()});
+$("add").addEventListener("click",()=>{S.people.push({name:"",gross:20000,split:45,labFees:1500,chair:null});edited();render();const ins=$("tbl").querySelectorAll('input[data-k="name"]');if(ins.length)ins[ins.length-1].focus()});
+$("clear").addEventListener("click",()=>{S.people=[];edited();render()});
+$("sample").addEventListener("click",()=>{S=SAMPLE();render()});
+$("print").addEventListener("click",()=>window.print());
+const emailRe=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function setErr(id,text){const el=$(id);el.querySelector(".msg").textContent=text||"";return!text}
+$("gForm").addEventListener("submit",e=>{
+ e.preventDefault();$("gErr").style.display="none";
+ const name=$("FIRSTNAME").value.trim(),email=$("EMAIL").value.trim(),role=$("ROLE").value;
+ let ok=true;
+ ok=setErr("f-name",name?"":"Please add your first name.")&&ok;
+ ok=setErr("f-email",emailRe.test(email)?"":"Please enter a valid email address.")&&ok;
+ ok=setErr("f-role",role?"":"Please choose the option closest to you.")&&ok;
+ ok=setErr("f-consent",$("consent").checked?"":"Please tick the box to join and unlock.")&&ok;
+ if(!ok)return;
+ if($("email_address_check").value)return;
+ const d=new FormData();d.append("FIRSTNAME",name);d.append("EMAIL",email);d.append("ROLE",role);d.append("email_address_check","");d.append("locale","en");
+ const b=$("gBtn");b.disabled=true;b.textContent="Unlocking…";
+ fetch(ENDPOINT,{method:"POST",body:d}).then(r=>r.json().catch(()=>({}))).then(res=>{
+  if(!(res&&res.success))throw new Error("not ok");
+  unlocked=true;store.set(UKEY,"1");render();
+  $("statements").scrollIntoView({behavior:"smooth",block:"start"});
+ }).catch(()=>{$("gErr").style.display="block";b.disabled=false;b.textContent="Unlock statements"});
+});
+render();
+}
+</script>
+</body>
+</html>
